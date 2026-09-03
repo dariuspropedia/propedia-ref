@@ -144,14 +144,15 @@ SELECT PostGIS_Full_Version();
 Expect output similar to `POSTGIS="3.x.x" ...`.
 
 **7. PROJ / GDA grids**
-1. Install PROJ
+
+Install PROJ
 ```sh
 sudo apt update
 sudo apt install -y proj-bin proj-data libproj-dev
 projinfo EPSG:4283 >/dev/null && echo "PROJ OK"
 ```
 
-2. Install Australian GDA94→GDA2020 grids
+Install Australian GDA94→GDA2020 grids
 ```sh
 cd /tmp
 sudo curl -L -o /usr/share/proj/au_icsm_GDA94_GDA2020_conformal.tif \
@@ -163,18 +164,18 @@ sudo curl -L -o /usr/share/proj/au_icsm_GDA94_GDA2020_conformal_and_distortion.t
 ls -lh /usr/share/proj/au_icsm_GDA94_GDA2020*.tif
 ```
 
-3. Verify grids are visible
+Verify grids are visible
 ```sh
 projinfo -s EPSG:4283 -t EPSG:7844 --spatial-test intersects --summary
 ```
 You want no at least one grid missing on 8446 / 8447:
 
-4. Make PostGIS see the same grids
+Make PostGIS see the same grids
 ```sh
 sudo systemctl restart postgresql
 ```
 
-5. Correct PostGIS test (this is the one that “works”)
+Correct PostGIS test (this is the one that “works”)
 ```sql
 -- shift itself
 SELECT ST_AsText(
