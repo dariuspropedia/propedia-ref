@@ -195,31 +195,19 @@ SELECT ST_DistanceSphere(
 
 ### gdown (Google Drive downloads)
 
-**Requires Python 3 + pip:**
+**1. Requires Python 3 + pip**
 ```sh
 sudo apt-get install -y python3 python3-pip python3-venv
 ```
 
-**Install (pick one):**
+**2. Install**
 ```sh
-# System / user install
-pip3 install --user gdown
-
-# Or into a venv (recommended on Ubuntu 22.04+ if pip blocks system installs)
 python3 -m venv ~/venvs/gdown
 source ~/venvs/gdown/bin/activate
 pip install gdown
 ```
 
-Ensure `~/.local/bin` (or the venv `bin`) is on `PATH`:
-
-```sh
-echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc
-source ~/.bashrc
-gdown --version
-```
-
-**Usage:**
+**3. Usage:**
 
 ```sh
 # Single file (share link or file id)
