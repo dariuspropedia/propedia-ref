@@ -7,14 +7,13 @@ sudo apt-get install -y poppler-utils
 sudo apt-get install -y libreoffice-common libreoffice-writer
 sudo apt-get install -y tippecanoe
 sudo apt-get install -y gdal-bin
-sudo npm install -g tileserver-gl
 ```
 
 - **poppler-utils** — PDF rendering (`pdftoppm`) for land title / OCR helpers
 - **LibreOffice** — DOCX → PDF conversion for jobs / reports
 - **tippecanoe** — vector `.mbtiles` generation from GeoJSON (ETL tile builds)
 - **gdal-bin** — `ogr2ogr` / `ogrinfo` for shapefile ↔ PostGIS / GeoJSON
-- **tileserver-gl** — serves mbtiles to the map
+- **tileserver-gl** — serves `.mbtiles` to the map (see below)
 
 ### GDAL / ogr2ogr (Ubuntu)
 
@@ -226,6 +225,43 @@ gdown --folder 'https://drive.google.com/drive/folders/FOLDER_ID' -O ./download_
 - On servers, prefer a venv so `pip` does not conflict with apt-managed Python packages.
 
 ---
+
+### tileserver-gl
+**1. Prerequisites — Node.js (LTS)**
+
+`tileserver-gl` is an npm package. Install Node 20 LTS if needed:
+
+```sh
+# Option A: NodeSource (example for Node 20)
+curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+sudo apt-get install -y nodejs
+
+node -v   # v20.x
+npm -v
+```
+
+**2. Install tileserver-gl globally**
+
+```sh
+sudo npm install -g tileserver-gl
+
+tileserver-gl --help
+# or:
+which tileserver-gl
+```
+
+Native deps (canvas / GL) sometimes fail on minimal servers. If install errors, try:
+
+```sh
+sudo apt-get install -y build-essential libcairo2-dev libpango1.0-dev libjpeg-dev libgif-dev librsvg2-dev
+sudo npm install -g tileserver-gl
+```
+
+Or use the lighter light build (no MapLibre GL native stack):
+
+```sh
+sudo npm install -g tileserver-gl-light
+```
 
 ## Cash Equivalent — How It Is Calculated
 
