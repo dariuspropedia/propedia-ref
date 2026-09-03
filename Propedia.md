@@ -144,18 +144,55 @@ SELECT PostGIS_Full_Version();
 
 Expect output similar to `POSTGIS="3.x.x" ...`.
 
-**7. PROJ / GDA grids (for VicMap transforms)**
+**7. PROJ / GDA grids**
+1. Install PROJ
+```sh
+sudo apt update
+sudo apt install -y proj-bin proj-data libproj-dev
+projinfo EPSG:4283 >/dev/null && echo "PROJ OK"
+```
 
-See [PostGIS / PROJ — GDA2020 → WGS84 on Ubuntu](#postgis--proj--gda2020--wgs84-on-ubuntu) below. On Ubuntu, set `PROJ_NETWORK=ON` in `/etc/postgresql/16/main/environment` (not only systemd), install AU grids, and restart the cluster.
+2. Install Australian GDA94→GDA2020 grids
+```sh
+cd /tmp
+sudo curl -L -o /usr/share/proj/au_icsm_GDA94_GDA2020_conformal.tif \
+  https://cdn.proj.org/au_icsm_GDA94_GDA2020_conformal.tif
 
-**Useful paths (Ubuntu package layout)**
+sudo curl -L -o /usr/share/proj/au_icsm_GDA94_GDA2020_conformal_and_distortion.tif \
+  https://cdn.proj.org/au_icsm_GDA94_GDA2020_conformal_and_distortion.tif
 
-| Path | Purpose |
-|------|---------|
-| `/etc/postgresql/16/main/postgresql.conf` | Server config |
-| `/etc/postgresql/16/main/pg_hba.conf` | Auth |
-| `/etc/postgresql/16/main/environment` | Env vars for postmaster (`PROJ_NETWORK`, `PROJ_DATA`) |
-| `/var/lib/postgresql/16/main` | Data directory |
+ls -lh /usr/share/proj/au_icsm_GDA94_GDA2020*.tif
+```
+
+3. Verify grids are visible
+```sh
+projinfo -s EPSG:4283 -t EPSG:7844 --spatial-test intersects --summary
+```
+You want no at least one grid missing on 8446 / 8447:
+
+4. Make PostGIS see the same grids
+```sh
+sudo systemctl restart postgresql
+```
+
+5. Correct PostGIS test (this is the one that “works”)
+```sql
+-- shift itself
+SELECT ST_AsText(
+  ST_Transform(ST_SetSRID(ST_MakePoint(144.97393, -37.80507), 4283), 7844)
+);
+-- expect something like: POINT(144.97393593... -37.80505683...)
+
+-- distance in metres
+SELECT ST_DistanceSphere(
+  ST_SetSRID(ST_MakePoint(144.97393, -37.80507), 4326),
+  ST_SetSRID(
+    ST_Transform(ST_SetSRID(ST_MakePoint(144.97393, -37.80507), 4283), 7844),
+    4326
+  )
+) AS gda94_vs_gda2020_m;
+-- expect ~0.001–0.002 m at Melbourne (tiny); elsewhere in AU often ~1–2 m
+```
 
 ### gdown (Google Drive downloads)
 
