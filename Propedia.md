@@ -122,9 +122,8 @@ host    all       all   185.108.128.54/32       scram-sha-256
 Then reload:
 
 ```sh
-sudo systemctl reload postgresql@16-main
-sudo systemctl restart postgresql@16-main
-# or: sudo systemctl reload postgresql
+sudo systemctl reload postgresql
+sudo systemctl restart postgresql
 ```
 
 **6. Test PostGIS**
@@ -136,7 +135,7 @@ sudo -u postgres psql
 ```
 
 ```sql
-CREATE DATABASE gisdb;
+CREATE DATABASE propedia;
 \c gisdb
 CREATE EXTENSION postgis;
 SELECT PostGIS_Full_Version();
