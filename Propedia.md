@@ -47,6 +47,17 @@ ogrinfo -so PROPERTY_VIEW.shp PROPERTY_VIEW
 
 For Postgres-side transforms, see the PROJ section below (`/etc/postgresql/16/main/environment`).
 
+### tippecanoe (Ubuntu)
+**1. Install from apt**
+
+```sh
+sudo apt-get update
+sudo apt-get install -y tippecanoe
+
+tippecanoe --version
+which tippecanoe
+```
+
 ### PostgreSQL + PostGIS (Ubuntu)
 **1. Check Ubuntu version**
 
