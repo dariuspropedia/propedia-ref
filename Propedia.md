@@ -46,59 +46,6 @@ ogrinfo -so PROPERTY_VIEW.shp
 ogrinfo -so PROPERTY_VIEW.shp PROPERTY_VIEW
 ```
 
-**4. Load shapefile into PostGIS**
-
-Assign native GDA2020 (no transform at load — PostGIS can reproject later):
-
-```sh
-ogr2ogr -overwrite -f PostgreSQL -lco OVERWRITE=YES \
-  "PG:host=127.0.0.1 port=5432 dbname=YOUR_DB user=postgres password=YOUR_PASSWORD" \
-  "PROPERTY_VIEW.shp" \
-  --config PG_USE_COPY YES \
-  -nln gis.property_view_vic \
-  -lco GEOMETRY_NAME=geom \
-  -nlt PROMOTE_TO_MULTI \
-  -a_srs EPSG:7844 \
-  -fieldTypeToString Date
-```
-
-Or transform to WGS84 at load (needs PROJ grids if you rely on datum shift):
-
-```sh
-ogr2ogr -overwrite -f PostgreSQL -lco OVERWRITE=YES \
-  "PG:host=127.0.0.1 port=5432 dbname=YOUR_DB user=postgres password=YOUR_PASSWORD" \
-  "PROPERTY_VIEW.shp" \
-  --config PG_USE_COPY YES \
-  -nln gis.property_view_vic \
-  -lco GEOMETRY_NAME=geom \
-  -nlt PROMOTE_TO_MULTI \
-  -s_srs EPSG:7844 -t_srs EPSG:4326 \
-  -fieldTypeToString Date
-```
-
-Notes:
-
-- If you pass `-s_srs`, newer GDAL also requires `-t_srs` (or use `-a_srs` alone to assign CRS without reprojecting).
-- Attribute-only tables (`.dbf`): omit geometry flags, e.g. `PROPERTY.dbf` → `-nln gis.property_vic`.
-
-**5. Export PostGIS → GeoJSON (for tippecanoe)**
-
-```sh
-ogr2ogr -overwrite -progress -f GeoJSON \
-  "parcel_view_vic.geojson" \
-  "PG:host=127.0.0.1 port=5432 dbname=YOUR_DB user=postgres password=YOUR_PASSWORD" \
-  gis.parcel_view_vic \
-  -t_srs EPSG:4326
-```
-
-**6. Optional env for PROJ network grids**
-
-```sh
-export PROJ_NETWORK=ON
-# permanent for your shell:
-echo 'export PROJ_NETWORK=ON' >> ~/.bashrc
-```
-
 For Postgres-side transforms, see the PROJ section below (`/etc/postgresql/16/main/environment`).
 
 ### PostgreSQL + PostGIS (Ubuntu)
