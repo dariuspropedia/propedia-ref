@@ -21,6 +21,9 @@ venv\Scripts\activate
 
 # Windows (Powershell)
 venv\Scripts\Activate.ps1
+
+# Windows (Git bash)
+source venv/Scripts/activate
 ```
 
 ```sh

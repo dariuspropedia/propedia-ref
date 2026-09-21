@@ -129,6 +129,12 @@ host    all       all   ::1/128       scram-sha-256
 host    all       all   185.108.128.54/32       scram-sha-256
 ```
 
+Enable PostgreSQL to listen remotely in `/etc/postgresql/16/main/postgresql.conf`
+```
+listen_addresses = '*'
+port = 5432
+```
+
 Then reload:
 
 ```sh
@@ -146,7 +152,7 @@ sudo -u postgres psql
 
 ```sql
 CREATE DATABASE propedia;
-\c gisdb
+\c propedia
 CREATE EXTENSION postgis;
 SELECT PostGIS_Full_Version();
 ```
@@ -164,7 +170,6 @@ projinfo EPSG:4283 >/dev/null && echo "PROJ OK"
 
 Install Australian GDA94→GDA2020 grids
 ```sh
-cd /tmp
 sudo curl -L -o /usr/share/proj/au_icsm_GDA94_GDA2020_conformal.tif \
   https://cdn.proj.org/au_icsm_GDA94_GDA2020_conformal.tif
 

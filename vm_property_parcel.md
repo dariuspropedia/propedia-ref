@@ -1,5 +1,20 @@
 ```sh
-ogr2ogr -overwrite -progress -f "PostgreSQL" -lco OVERWRITE=YES PG:"host='localhost' dbname='propedia' user='postgres' password='password'" "./PARCEL_VIEW.shp" --config PG_USE_COPY YES -lco GEOMETRY_NAME=geom -lco FID=gid -nln gis.parcel_view_vic -s_srs EPSG:4326 -t_srs EPSG:4326 -nlt PROMOTE_TO_MULTI -fieldTypeToString Date -lco precision=NO
+CT='+proj=pipeline +step +proj=axisswap +order=2,1 +step +proj=unitconvert +xy_in=deg +xy_out=rad +step +inv +proj=hgridshift +grids=au_icsm_GDA94_GDA2020_conformal_and_distortion.tif +step +proj=unitconvert +xy_in=rad +xy_out=deg +step +proj=axisswap +order=2,1'
+
+echo "$CT"
+
+ogr2ogr -overwrite -progress -f PostgreSQL \
+  -lco OVERWRITE=YES \
+  PG:"host=localhost dbname=propedia user=postgres password=..." \
+  ./PARCEL_VIEW.shp \
+  --config PG_USE_COPY YES \
+  -lco GEOMETRY_NAME=geom -lco FID=gid \
+  -nln parcel_view_vic \
+  -s_srs EPSG:7844 -t_srs EPSG:4326 \
+  -ct "$CT" \
+  -nlt PROMOTE_TO_MULTI \
+  -fieldTypeToString Date \
+  -lco precision=NO
 ```
 
 ```sh
@@ -81,7 +96,29 @@ ogr2ogr -progress -f "GeoJSON" "parcel_view_vic.geojson" PG:"host='localhost' db
 ```
 
 ```sh
-tippecanoe '--maximum-zoom=19' --detect-longitude-wraparound --drop-densest-as-needed --detect-shared-borders -o parcel_view_vic.mbtiles parcel_view_vic.geojson '--full-detail=17' -y geom -y pfi -y state_abbreviation
+tippecanoe \
+  --maximum-zoom=19 \
+  --full-detail=17 \
+  --detect-longitude-wraparound \
+  --drop-densest-as-needed \
+  --detect-shared-borders \
+  -o parcel_view_vic.mbtiles \
+  -y pfi \
+  -y state_abbreviation \
+  parcel_view_vic.geojson
+
+tippecanoe \
+  --maximum-zoom=16 \
+  --full-detail=14 \
+  --detect-longitude-wraparound \
+  --drop-densest-as-needed \
+  --detect-shared-borders \
+  --read-parallel \
+  -f \
+  -o parcel_view_vic.mbtiles \
+  -y pfi \
+  -y state_abbreviation \
+  parcel_view_vic.geojson
 ```
 
 ```sql
