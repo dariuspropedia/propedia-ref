@@ -1,4 +1,6 @@
-# Propedia Reference
+# Server Setup
+
+How to prepare an Ubuntu server for Propedia: the system packages the API and ETL jobs need, PostgreSQL with PostGIS, coordinate grids, and the map tile server.
 
 ## Bootstrapping
 
@@ -278,84 +280,3 @@ Or use the lighter light build (no MapLibre GL native stack):
 ```sh
 sudo npm install -g tileserver-gl-light
 ```
-
-## Cash Equivalent — How It Is Calculated
-
-**Short answer:** It is **not** auto-calculated as you type. You click the **refresh** button next to the Cash Equivalent field to run the calculation.
-
-### When it applies
-
-| Condition | Behavior |
-|-----------|----------|
-| **Payment terms** = “Deferred terms” (`settlement_term_type_id === 3`) | Calculates via XNPV |
-| Any other payment type (Cash, N/A) | Sets `cash_equivalent` to `null` |
-| **Property type** | Field only appears in the **Subdivision** panel (Vacant Land / Development Site, type `220`) |
-
-### What you need filled in
-
-1. **Sale price** (`sale_price`)
-2. **Sale date** (`sale_dt`)
-3. **Discount/Interest rate** (`discount_rate_in_percent`) — e.g. `5` means 5%
-4. **Settlement schedule** — up to 6 rows (deposit + payments), each with:
-   - **% of sale price**
-   - **Months** from sale date
-
-Rows with **0%** are skipped.
-
-### Calculation steps
-
-1. **Payment amounts** (`termPrice`)  
-   For each non-zero row:  
-   `sale_price × (percent / 100)`  
-   GST handling depends on `gst_included` (ex-GST vs incl-GST).
-
-2. **Due dates** (`termDate`)  
-   For each row: sale date + N months, then **end of that month**.
-
-3. **Present value** (`xnpv`)  
-   Discounts each payment back to the first payment date:
-
-   ```
-   NPV = Σ ( payment / (1 + rate)^(days/365) )
-   ```
-
-   - `rate` = `discount_rate_in_percent / 100`
-   - `days` = days between that payment’s due date and the earliest due date
-
-4. Result is written to **`cash_equivalent`**.
-
-### Where it lives in code
-
-- **Trigger:** `updateCashEquivalent()` in `propedia-fe-ckc/src/components/forms/SalesForm.vue` (refresh button)
-- **Helpers:** `termPrice`, `termDate`, `xnpv` in `propedia-fe-ckc/src/helper/comp.js`
-- **Storage:** saved on the comp record; API does **not** recalculate it
-
-### Usage downstream
-
-Reporting uses `cash_equivalent` when present (e.g. subdivision reports), otherwise falls back to `sale_price`.
-
----
-
-## Lettable Area & Ground Lease
-
-When **Existing Rights of Transfer** (tenure type) is **Ground Lease**, the field is **hidden** and **optional**. This applies to **all companies**.
-
-### When it applies
-
-| Condition | Lettable Area visibility | Required? |
-|-----------|--------------------------|-----------|
-| **Lease comp** + any tenure type **except** Ground Lease | Shown | Yes |
-| **Lease comp** + **Ground Lease** (`existing_rights_of_transfer_id === 4`) | Hidden | No |
-| **Sales comp** | Hidden | Per existing sales rules |
-
-
----
-
-## Tenancy Schedule — Staging Examples
-
-Example addresses on staging:
-
-- `2 MILL PLACE MELBOURNE VIC 3000`
-- `1 BERRY STREET HUSKISSON NSW 2540`
-
----
