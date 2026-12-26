@@ -280,3 +280,39 @@ Or use the lighter light build (no MapLibre GL native stack):
 ```sh
 sudo npm install -g tileserver-gl-light
 ```
+
+---
+
+## AWS Pricing Concern
+
+### Disk size and cost (EBS)
+
+The server's disk is a **gp3** EBS volume in **Sydney (ap-southeast-2)**, with 3000 IOPS and 125 MB/s.
+
+- gp3 storage in Sydney costs about **US$0.096 per GB-month**.
+- 3000 IOPS and 125 MB/s are gp3's free baseline. A bigger disk adds no performance charge. You pay extra only if you provision IOPS or throughput above the baseline.
+
+| Size    | Monthly cost | Change from 500 GB |
+|---------|--------------|--------------------|
+| 500 GB  | ~$48         | —                  |
+| 750 GB  | ~$72         | +$24/month         |
+| 1000 GB | ~$96         | +$48/month (~$576/year) |
+
+**Snapshots / AWS Backup** cost about **US$0.055 per GB-month** for the data actually stored. That cost grows as data is added, not when the disk gets bigger.
+
+**Before resizing**
+
+- **EBS volumes cannot shrink.** Going back to a smaller size means creating a new volume and copying the data over, so grow in steps (for example 500 → 750 GB) rather than jumping straight to the largest size.
+- Check usage first (`df -h /`) and clean up what can go, such as old `.mbtiles` builds and leftover ETL / GIS downloads.
+
+**Resizing** (online, no downtime)
+
+1. In the AWS console, go to EC2 → Volumes → select the volume → Modify → enter the new size. Wait until the state shows `optimizing` or `completed`.
+2. On the server, grow the partition and filesystem:
+
+```sh
+lsblk                          # confirm device/partition names
+sudo growpart /dev/nvme0n1 1
+sudo resize2fs /dev/root
+df -h /                        # confirm the new size
+```
